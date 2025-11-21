@@ -1,13 +1,21 @@
-export default defineEventHandler(async (event) => {
-  const body = await readBody(event)
-  const { messages } = body
+import {
+  createOllamaModel,
+  generateChatResponse,
+} from "../services/ai-services";
 
-  const id = messages.length.toString()
-  const lastMessage = messages[messages.length - 1]
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event);
+  const { messages } = body;
+
+  const id = messages.length.toString();
+
+  const ollamaModel = createOllamaModel();
+
+  const response = await generateChatResponse(ollamaModel, messages);
 
   return {
     id,
-    role: 'assistant',
-    content: `(server) You said: ${lastMessage.content}`,
-  }
-})
+    role: "assistant",
+    content: response,
+  };
+});
